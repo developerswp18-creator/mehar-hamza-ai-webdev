@@ -25,6 +25,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
   const label = useRef<HTMLSpanElement>(null);
   const heroArea = useRef<HTMLElement>(null);
   const heroContent = useRef<HTMLDivElement>(null);
+  const heroCard = useRef<HTMLDivElement>(null);
 
   // Chapter 1 safe-area fit: the article reserves room for the fixed header (top)
   // and the chapter progress HUD (bottom). If the hero is still taller than that
@@ -41,13 +42,23 @@ export function Story({ profile }: { profile: ProfileVM }) {
       const needed = content.offsetHeight; // layout height, unaffected by the transform
       const scale = needed > 0 ? Math.min(1, available / needed) : 1;
       content.style.transform = scale < 1 ? `scale(${scale.toFixed(4)})` : '';
+
+      // Tell the 3D scene where the profile card starts so the sphere sits in the gap.
+      const card = heroCard.current;
+      sceneState.heroCardLeft =
+        card && window.matchMedia('(min-width: 768px)').matches ? card.getBoundingClientRect().left / window.innerWidth : -1;
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(area);
     ro.observe(content);
+    window.addEventListener('resize', fit);
     document.fonts?.ready.then(fit).catch(() => {});
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+      sceneState.heroCardLeft = -1;
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -84,6 +95,8 @@ export function Story({ profile }: { profile: ProfileVM }) {
       // Chapter text crossfades.
       for (let k = 1; k < 4; k++) {
         tl.to(chapters[k - 1], { autoAlpha: 0, y: -80, filter: 'blur(8px)', duration: 0.3 }, k - 0.2);
+        tl.set(chapters[k - 1], { pointerEvents: 'none' }, k - 0.2);
+        tl.set(chapters[k], { pointerEvents: 'auto' }, k + 0.05);
         tl.fromTo(chapters[k], { autoAlpha: 0, y: 80, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.3 }, k + 0.05);
         tl.from(chapters[k].querySelectorAll('[data-stagger]'), { autoAlpha: 0, y: 30, stagger: 0.03, duration: 0.25 }, k + 0.15);
       }
@@ -116,7 +129,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
 
         {/* Chapter 1 — Identity. pt clears the fixed header, pb clears the progress HUD. */}
         <article ref={heroArea} data-chapter="0" className="absolute inset-0 flex items-center pb-24 pt-20 md:pb-28 md:pt-24">
-          <div ref={heroContent} className="mx-auto grid w-full max-w-7xl origin-center items-center gap-6 px-6 md:grid-cols-[1.15fr_0.85fr] md:gap-10 md:px-10">
+          <div ref={heroContent} className="mx-auto grid w-full max-w-7xl origin-center items-center gap-6 px-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 md:px-10">
             <div className="order-2 md:order-1">
               <p data-intro className="kicker mb-5">Chapter 01 — The Identity</p>
               <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-8xl">
@@ -144,14 +157,14 @@ export function Story({ profile }: { profile: ProfileVM }) {
                 </Magnetic>
               </div>
             </div>
-            <div data-intro className="order-1 flex justify-center md:order-2">
+            <div ref={heroCard} data-intro className="order-1 flex justify-center md:order-2 md:justify-end">
               <HoloPortrait src={profile.portraitUrl} name={profile.name} />
             </div>
           </div>
         </article>
 
         {/* Chapter 2 — Full-Stack */}
-        <article data-chapter="1" className="absolute inset-0 flex items-center">
+        <article data-chapter="1" className="pointer-events-none invisible absolute inset-0 flex items-center opacity-0">
           <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
             <p data-stagger className="kicker mb-5">Chapter 02 — The Full-Stack Web Builder</p>
             <h2 data-stagger className="section-title max-w-4xl">
@@ -178,7 +191,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
         </article>
 
         {/* Chapter 3 — GenAI & Claude */}
-        <article data-chapter="2" className="absolute inset-0 flex items-center">
+        <article data-chapter="2" className="pointer-events-none invisible absolute inset-0 flex items-center opacity-0">
           <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
             <p data-stagger className="kicker mb-5">Chapter 03 — The Generative AI & Claude Specialist</p>
             <h2 data-stagger className="section-title max-w-4xl">
@@ -206,7 +219,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
         </article>
 
         {/* Chapter 4 — FDE Impact */}
-        <article data-chapter="3" className="absolute inset-0 flex items-center">
+        <article data-chapter="3" className="pointer-events-none invisible absolute inset-0 flex items-center opacity-0">
           <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
             <p data-stagger className="kicker mb-5">Chapter 04 — The FDE Impact</p>
             <blockquote data-stagger className="max-w-3xl font-display text-2xl leading-snug text-white md:text-4xl">
