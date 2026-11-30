@@ -52,7 +52,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
       if (card && text && desktop) {
         let right = 0;
         const range = document.createRange();
-        for (const el of Array.from(text.children)) {
+        for (const el of Array.from(text.querySelectorAll(':scope > [data-intro]'))) {
           range.selectNodeContents(el);
           right = Math.max(right, range.getBoundingClientRect().right);
         }
@@ -146,9 +146,13 @@ export function Story({ profile }: { profile: ProfileVM }) {
         <div aria-hidden className="story-scrim pointer-events-none absolute inset-0 backdrop-blur-[2px]" />
 
         {/* Chapter 1 — Identity. pt clears the fixed header, pb clears the progress HUD. */}
-        <article ref={heroArea} data-chapter="0" className="absolute inset-0 flex w-full max-w-none items-center pb-24 pt-20 md:pb-28 md:pt-24">
+        <article ref={heroArea} data-chapter="0" className="absolute inset-0 flex w-full max-w-none pb-24 pt-24 [align-items:safe_center] md:pb-28 lg:pt-28">
           <div ref={heroContent} className="flex w-full max-w-none origin-center flex-col items-center justify-between gap-6 px-8 md:flex-row md:gap-10 lg:px-14">
-            <div ref={heroText} className="order-2 w-full md:order-1 md:w-auto md:min-w-0">
+            <div ref={heroText} className="relative isolate order-2 w-full md:order-1 md:w-auto md:min-w-0">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -inset-x-16 -inset-y-14 -z-10 rounded-[50%] bg-[radial-gradient(ellipse_at_45%_58%,rgba(5,5,5,0.82)_0%,rgba(5,5,5,0.6)_40%,rgba(5,5,5,0)_72%)] blur-2xl"
+              />
               <p data-intro className="kicker mb-5">Chapter 01 — The Identity</p>
               <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[6.5rem] xl:text-[7.25rem] md:[@media(max-height:800px)]:text-7xl lg:[@media(max-height:800px)]:text-[5.5rem]">
                 {profile.name.split(' ').map((w, i) => (
@@ -157,11 +161,14 @@ export function Story({ profile }: { profile: ProfileVM }) {
                   </span>
                 ))}
               </h1>
-              <p data-intro className="mt-6 font-display text-xl text-zinc-200 sm:text-2xl lg:text-3xl md:[@media(max-height:800px)]:mt-4">{profile.headline}</p>
-              <p data-intro className="mt-4 inline-flex items-center gap-2 rounded-full border border-neon-cyan/30 bg-neon-cyan/5 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-neon-cyan shadow-neon sm:text-xs lg:text-[13px]">
+              <p data-intro className="mt-6 font-display text-xl text-zinc-200 [text-shadow:0_1px_14px_rgba(5,5,5,0.95)] sm:text-2xl lg:text-3xl md:[@media(max-height:800px)]:mt-4">{profile.headline}</p>
+              <p
+                data-intro
+                style={{ background: 'linear-gradient(rgba(34,229,255,0.06), rgba(34,229,255,0.06)), rgba(5,5,5,0.7)' }}
+                className="mt-4 inline-flex items-center gap-2 rounded-full border border-neon-cyan/30 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-neon-cyan shadow-neon sm:text-xs lg:text-[13px]">
                 <SparkIcon width={14} height={14} /> {profile.badge}
               </p>
-              <p data-intro className="mt-6 max-w-xl text-base text-zinc-400 sm:text-lg lg:text-xl md:[@media(max-height:800px)]:mt-4">{profile.tagline}</p>
+              <p data-intro className="mt-6 max-w-xl text-base text-zinc-400 [text-shadow:0_1px_12px_rgba(5,5,5,0.95)] sm:text-lg lg:text-xl md:[@media(max-height:800px)]:mt-4">{profile.tagline}</p>
               <div data-intro className="mt-8 flex flex-wrap gap-3 md:[@media(max-height:800px)]:mt-6">
                 <Magnetic>
                   <a href="#projects" className="btn-neon" data-cursor-label="Work">
