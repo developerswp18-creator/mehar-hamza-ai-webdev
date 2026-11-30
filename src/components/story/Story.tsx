@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { sceneState } from '@/components/scene/sceneState';
 import { ArrowRight, GitHubIcon, LinkedInIcon, MailIcon, SparkIcon } from '@/components/ui/icons';
 import { Magnetic } from '@/components/ui/Magnetic';
@@ -23,6 +23,32 @@ export function Story({ profile }: { profile: ProfileVM }) {
   const stage = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
+  const heroArea = useRef<HTMLElement>(null);
+  const heroContent = useRef<HTMLDivElement>(null);
+
+  // Chapter 1 safe-area fit: the article reserves room for the fixed header (top)
+  // and the chapter progress HUD (bottom). If the hero is still taller than that
+  // area (short viewports, wrapped buttons), scale it down so it never overlaps the
+  // HUD. Only the inner wrapper is transformed; GSAP animates the article and the
+  // [data-intro] children, so no timeline or ScrollTrigger is affected.
+  useEffect(() => {
+    const area = heroArea.current;
+    const content = heroContent.current;
+    if (!area || !content) return;
+    const fit = () => {
+      const cs = getComputedStyle(area);
+      const available = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const needed = content.offsetHeight; // layout height, unaffected by the transform
+      const scale = needed > 0 ? Math.min(1, available / needed) : 1;
+      content.style.transform = scale < 1 ? `scale(${scale.toFixed(4)})` : '';
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(area);
+    ro.observe(content);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => ro.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -84,9 +110,13 @@ export function Story({ profile }: { profile: ProfileVM }) {
   return (
     <section ref={outer} id="story" aria-label="Mehar Hamza's story" className="relative z-10">
       <div ref={stage} className="relative h-[100svh] w-full overflow-hidden">
-        {/* Chapter 1 — Identity */}
-        <article data-chapter="0" className="absolute inset-0 flex items-center">
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 pt-20 md:grid-cols-[1.15fr_0.85fr] md:px-10">
+        {/* Readability scrim behind the left-side chapter text (shared by chapters 1–4).
+            Lives outside the GSAP-animated articles so backdrop-blur samples the canvas. */}
+        <div aria-hidden className="story-scrim pointer-events-none absolute inset-0 backdrop-blur-[2px]" />
+
+        {/* Chapter 1 — Identity. pt clears the fixed header, pb clears the progress HUD. */}
+        <article ref={heroArea} data-chapter="0" className="absolute inset-0 flex items-center pb-24 pt-20 md:pb-28 md:pt-24">
+          <div ref={heroContent} className="mx-auto grid w-full max-w-7xl origin-center items-center gap-6 px-6 md:grid-cols-[1.15fr_0.85fr] md:gap-10 md:px-10">
             <div className="order-2 md:order-1">
               <p data-intro className="kicker mb-5">Chapter 01 — The Identity</p>
               <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-8xl">

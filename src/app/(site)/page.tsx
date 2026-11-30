@@ -7,6 +7,7 @@ import { Certificates } from '@/components/sections/Certificates';
 import { Contact } from '@/components/sections/Contact';
 import { Gallery } from '@/components/sections/Gallery';
 import { Projects } from '@/components/sections/Projects';
+import { TechArsenal } from '@/components/sections/TechArsenal';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Story } from '@/components/story/Story';
 import { getSiteData } from '@/lib/data';
@@ -37,6 +38,7 @@ export default async function HomePage() {
       <Header name={profile.name} />
       <main id="main">
         <Story profile={profile} />
+        <TechArsenal />
         <Projects projects={projects} />
         <Certificates certificates={certificates} />
         <Gallery items={gallery} />

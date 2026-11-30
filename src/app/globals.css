@@ -73,6 +73,17 @@ html.lenis body {
   .section-title {
     @apply font-display text-4xl font-semibold tracking-tight text-white md:text-6xl;
   }
+  /* Soft obsidian vignette anchored behind the left-side story text. */
+  .story-scrim {
+    background: linear-gradient(to top, rgba(5, 5, 5, 0.82) 0%, rgba(5, 5, 5, 0.55) 55%, rgba(5, 5, 5, 0.2) 100%);
+  }
+  @media (min-width: 768px) {
+    .story-scrim {
+      background: radial-gradient(ellipse 70% 85% at 12% 55%, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.5) 45%, rgba(5, 5, 5, 0) 75%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 95% at 12% 55%, #000 35%, transparent 80%);
+      mask-image: radial-gradient(ellipse 75% 95% at 12% 55%, #000 35%, transparent 80%);
+    }
+  }
   .input {
     @apply w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-neon-cyan/60 focus:outline-none focus:ring-1 focus:ring-neon-cyan/60;
   }
