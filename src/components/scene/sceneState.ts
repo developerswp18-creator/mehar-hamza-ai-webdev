@@ -9,4 +9,10 @@ export const sceneState = {
   progress: 0,
   pointerX: 0,
   pointerY: 0,
+  /**
+   * Left edge of the Chapter 1 profile card as a fraction of viewport width
+   * (0..1), or -1 when the hero is stacked (mobile) and no offset is needed.
+   * Written by Story, read by NeuralScene to keep the sphere clear of the card.
+   */
+  heroCardLeft: -1,
 };
