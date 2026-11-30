@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { prisma } from './db';
 import { parseJson, parseStringList } from './json';
 import {
@@ -93,7 +94,7 @@ async function getGallery(): Promise<GalleryVM[]> {
  * migrated (first run before `npm run setup`), falls back to placeholder data
  * so the site still renders.
  */
-export async function getSiteData(): Promise<SiteData> {
+export const getSiteData = cache(async (): Promise<SiteData> => {
   try {
     const [profile, projects, certificates, gallery] = await Promise.all([
       getProfile(),
@@ -111,4 +112,4 @@ export async function getSiteData(): Promise<SiteData> {
       gallery: placeholderGallery,
     };
   }
-}
+});
