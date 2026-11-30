@@ -28,11 +28,11 @@ export function Story({ profile }: { profile: ProfileVM }) {
   const heroCard = useRef<HTMLDivElement>(null);
   const heroText = useRef<HTMLDivElement>(null);
 
-  // Chapter 1 safe-area fit: the article reserves room for the fixed header (top)
-  // and the chapter progress HUD (bottom). If the hero is still taller than that
-  // area (short viewports, wrapped buttons), scale it down so it never overlaps the
-  // HUD. Only the inner wrapper is transformed; GSAP animates the article and the
-  // [data-intro] children, so no timeline or ScrollTrigger is affected.
+  // Chapter 1 always renders at scale(1) on desktop, edge to edge. The header and
+  // progress-HUD safe area comes from the article padding, and short desktop
+  // viewports tighten spacing with CSS height queries instead of a transform.
+  // Only the stacked mobile layout (< md) may scale down so the CTAs clear the HUD.
+  // This effect also tells the 3D scene where the text ends and the card begins.
   useEffect(() => {
     const area = heroArea.current;
     const content = heroContent.current;
@@ -41,15 +41,15 @@ export function Story({ profile }: { profile: ProfileVM }) {
       const cs = getComputedStyle(area);
       const available = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const needed = content.offsetHeight; // layout height, unaffected by the transform
-      const scale = needed > 0 ? Math.min(1, available / needed) : 1;
+      const desktop = window.matchMedia('(min-width: 768px)').matches;
+      const scale = !desktop && needed > 0 ? Math.min(1, available / needed) : 1;
       content.style.transform = scale < 1 ? `scale(${scale.toFixed(4)})` : '';
 
-      // Tell the 3D scene where the profile card starts so the sphere sits in the gap.
       // Tell the 3D scene where the open gap is: from the widest rendered text line
       // (a Range measures the text itself, not the full-width block) to the card.
       const card = heroCard.current;
       const text = heroText.current;
-      if (card && text && window.matchMedia('(min-width: 768px)').matches) {
+      if (card && text && desktop) {
         let right = 0;
         const range = document.createRange();
         for (const el of Array.from(text.children)) {
@@ -80,6 +80,8 @@ export function Story({ profile }: { profile: ProfileVM }) {
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const chapters = gsap.utils.toArray<HTMLElement>('[data-chapter]');
+      // Chapter 1 is fully visible, unscaled and unshifted at 0% scroll; it only animates out.
+      gsap.set(chapters[0], { autoAlpha: 1, x: 0, y: 0, scale: 1 });
       gsap.set(chapters.slice(1), { autoAlpha: 0, y: 80 });
 
       // Timeline units: chapter k occupies [k, k+1] → 25% of the pinned scroll each.
@@ -148,19 +150,19 @@ export function Story({ profile }: { profile: ProfileVM }) {
           <div ref={heroContent} className="flex w-full max-w-none origin-center flex-col items-center justify-between gap-6 px-8 md:flex-row md:gap-10 lg:px-14">
             <div ref={heroText} className="order-2 w-full md:order-1 md:w-auto md:min-w-0">
               <p data-intro className="kicker mb-5">Chapter 01 — The Identity</p>
-              <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[6.5rem] xl:text-[7.25rem]">
+              <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[6.5rem] xl:text-[7.25rem] md:[@media(max-height:800px)]:text-7xl lg:[@media(max-height:800px)]:text-[5.5rem]">
                 {profile.name.split(' ').map((w, i) => (
                   <span key={i} className={i === 1 ? 'neon-text block' : 'block'}>
                     {w}
                   </span>
                 ))}
               </h1>
-              <p data-intro className="mt-6 font-display text-xl text-zinc-200 sm:text-2xl lg:text-3xl">{profile.headline}</p>
+              <p data-intro className="mt-6 font-display text-xl text-zinc-200 sm:text-2xl lg:text-3xl md:[@media(max-height:800px)]:mt-4">{profile.headline}</p>
               <p data-intro className="mt-4 inline-flex items-center gap-2 rounded-full border border-neon-cyan/30 bg-neon-cyan/5 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-neon-cyan shadow-neon sm:text-xs lg:text-[13px]">
                 <SparkIcon width={14} height={14} /> {profile.badge}
               </p>
-              <p data-intro className="mt-6 max-w-xl text-base text-zinc-400 sm:text-lg lg:text-xl">{profile.tagline}</p>
-              <div data-intro className="mt-8 flex flex-wrap gap-3">
+              <p data-intro className="mt-6 max-w-xl text-base text-zinc-400 sm:text-lg lg:text-xl md:[@media(max-height:800px)]:mt-4">{profile.tagline}</p>
+              <div data-intro className="mt-8 flex flex-wrap gap-3 md:[@media(max-height:800px)]:mt-6">
                 <Magnetic>
                   <a href="#projects" className="btn-neon" data-cursor-label="Work">
                     Explore my work <ArrowRight />
