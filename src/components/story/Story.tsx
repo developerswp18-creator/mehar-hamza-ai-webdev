@@ -144,9 +144,9 @@ export function Story({ profile }: { profile: ProfileVM }) {
         <div aria-hidden className="story-scrim pointer-events-none absolute inset-0 backdrop-blur-[2px]" />
 
         {/* Chapter 1 — Identity. pt clears the fixed header, pb clears the progress HUD. */}
-        <article ref={heroArea} data-chapter="0" className="absolute inset-0 flex items-center pb-24 pt-20 md:pb-28 md:pt-24">
-          <div ref={heroContent} className="grid w-full origin-center items-center gap-6 px-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 lg:px-16">
-            <div ref={heroText} className="order-2 md:order-1">
+        <article ref={heroArea} data-chapter="0" className="absolute inset-0 flex w-full max-w-none items-center pb-24 pt-20 md:pb-28 md:pt-24">
+          <div ref={heroContent} className="flex w-full max-w-none origin-center flex-col items-center justify-between gap-6 px-8 md:flex-row md:gap-10 lg:px-14">
+            <div ref={heroText} className="order-2 w-full md:order-1 md:w-auto md:min-w-0">
               <p data-intro className="kicker mb-5">Chapter 01 — The Identity</p>
               <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[6.5rem] xl:text-[7.25rem]">
                 {profile.name.split(' ').map((w, i) => (
@@ -173,7 +173,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
                 </Magnetic>
               </div>
             </div>
-            <div ref={heroCard} data-intro className="order-1 flex justify-center md:order-2 md:justify-end">
+            <div ref={heroCard} data-intro className="order-1 flex shrink-0 justify-center md:order-2 md:justify-end">
               <HoloPortrait src={profile.portraitUrl} name={profile.name} />
             </div>
           </div>
