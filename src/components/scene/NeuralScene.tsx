@@ -34,7 +34,7 @@ function World({ count }: { count: number }) {
           uTime: { value: 0 },
           uProgress: { value: 0 },
           uPixelRatio: { value: 1 },
-          uSize: { value: 9 },
+          uSize: { value: 6 },
           uColorA: { value: CYAN },
           uColorB: { value: VIOLET },
         },
