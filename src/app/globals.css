@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #050505;
+  --cyan: #22e5ff;
+  --violet: #8b5cf6;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  @apply bg-obsidian font-sans text-zinc-200 antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(34, 229, 255, 0.3);
+  color: #fff;
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Custom cursor: only hide the native cursor once the custom one is active. */
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
+}
+.has-custom-cursor input,
+.has-custom-cursor textarea {
+  cursor: text !important;
+}
+
+@layer components {
+  .glass {
+    @apply border border-white/10 bg-white/[0.035] shadow-glass backdrop-blur-xl;
+  }
+  .glass-strong {
+    @apply border border-white/10 bg-obsidian-800/70 shadow-glass backdrop-blur-2xl;
+  }
+  .neon-text {
+    @apply bg-neon-gradient bg-clip-text text-transparent;
+  }
+  .kicker {
+    @apply font-mono text-xs uppercase tracking-[0.3em] text-neon-cyan;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-300;
+  }
+  .btn-neon {
+    @apply relative inline-flex items-center gap-2 rounded-full border border-neon-cyan/40 bg-neon-cyan/10 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-neon-cyan/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-zinc-200 transition-colors hover:border-white/40 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-violet;
+  }
+  .section-title {
+    @apply font-display text-4xl font-semibold tracking-tight text-white md:text-6xl;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-neon-cyan/60 focus:outline-none focus:ring-1 focus:ring-neon-cyan/60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
