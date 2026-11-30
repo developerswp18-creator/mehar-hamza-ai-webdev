@@ -29,13 +29,13 @@ export function HoloPortrait({ src, name }: { src: string; name: string }) {
   };
 
   return (
-    <div className="[perspective:1200px] md:-mt-8">
+    <div className="[perspective:1200px] md:-mt-14">
       <motion.div
         ref={ref}
         onPointerMove={onMove}
         onPointerLeave={reset}
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className="group relative aspect-[3/4] w-[min(48vw,230px)] md:aspect-auto md:h-[430px] md:w-[390px] xl:h-[460px] xl:w-[430px]"
+        className="group relative aspect-[3/4] w-[min(48vw,230px)] md:aspect-auto md:h-[400px] md:w-[370px] xl:h-[430px] xl:w-[400px]"
         data-cursor
         data-cursor-label="Hello"
       >
@@ -49,7 +49,7 @@ export function HoloPortrait({ src, name }: { src: string; name: string }) {
             alt={`Portrait of ${name}`}
             fill
             priority
-            sizes="(max-width: 768px) 48vw, (max-width: 1280px) 390px, 430px"
+            sizes="(max-width: 768px) 48vw, (max-width: 1280px) 370px, 400px"
             unoptimized={shouldSkipOptimization(src)}
             className="object-cover opacity-90 mix-blend-screen"
           />

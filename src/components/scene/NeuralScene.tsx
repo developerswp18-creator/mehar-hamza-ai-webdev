@@ -157,8 +157,8 @@ function World({ count }: { count: number }) {
         // ~40% larger than before (0.45–0.72 → 0.63–1.0). The text sits on a dark
         // backdrop, so only the card limits growth: the right edge stops before it.
         const room = Math.max(0, cardLeft - margin);
-        // Locked: +35% over the previous fitted scale (0.63–1.0 → 0.85–1.35).
-        heroScale = 1.35 * Math.min(1.0, Math.max(0.63, room / R));
+        // Locked: +35% then +10% over the original fitted scale (0.63–1.0 → ~0.94–1.49).
+        heroScale = 1.35 * 1.1 * Math.min(1.0, Math.max(0.63, room / R));
         heroX = 0;
       }
       const k = 1 - s1;
