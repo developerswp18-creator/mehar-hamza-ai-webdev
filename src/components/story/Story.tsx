@@ -26,6 +26,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
   const heroArea = useRef<HTMLElement>(null);
   const heroContent = useRef<HTMLDivElement>(null);
   const heroCard = useRef<HTMLDivElement>(null);
+  const heroText = useRef<HTMLDivElement>(null);
 
   // Chapter 1 safe-area fit: the article reserves room for the fixed header (top)
   // and the chapter progress HUD (bottom). If the hero is still taller than that
@@ -44,9 +45,23 @@ export function Story({ profile }: { profile: ProfileVM }) {
       content.style.transform = scale < 1 ? `scale(${scale.toFixed(4)})` : '';
 
       // Tell the 3D scene where the profile card starts so the sphere sits in the gap.
+      // Tell the 3D scene where the open gap is: from the widest rendered text line
+      // (a Range measures the text itself, not the full-width block) to the card.
       const card = heroCard.current;
-      sceneState.heroCardLeft =
-        card && window.matchMedia('(min-width: 768px)').matches ? card.getBoundingClientRect().left / window.innerWidth : -1;
+      const text = heroText.current;
+      if (card && text && window.matchMedia('(min-width: 768px)').matches) {
+        let right = 0;
+        const range = document.createRange();
+        for (const el of Array.from(text.children)) {
+          range.selectNodeContents(el);
+          right = Math.max(right, range.getBoundingClientRect().right);
+        }
+        sceneState.heroCardLeft = card.getBoundingClientRect().left / window.innerWidth;
+        sceneState.heroTextRight = right / window.innerWidth;
+      } else {
+        sceneState.heroCardLeft = -1;
+        sceneState.heroTextRight = -1;
+      }
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -58,6 +73,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
       ro.disconnect();
       window.removeEventListener('resize', fit);
       sceneState.heroCardLeft = -1;
+      sceneState.heroTextRight = -1;
     };
   }, []);
 
@@ -129,21 +145,21 @@ export function Story({ profile }: { profile: ProfileVM }) {
 
         {/* Chapter 1 — Identity. pt clears the fixed header, pb clears the progress HUD. */}
         <article ref={heroArea} data-chapter="0" className="absolute inset-0 flex items-center pb-24 pt-20 md:pb-28 md:pt-24">
-          <div ref={heroContent} className="mx-auto grid w-full max-w-7xl origin-center items-center gap-6 px-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 md:px-10">
-            <div className="order-2 md:order-1">
+          <div ref={heroContent} className="grid w-full origin-center items-center gap-6 px-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 lg:px-16">
+            <div ref={heroText} className="order-2 md:order-1">
               <p data-intro className="kicker mb-5">Chapter 01 — The Identity</p>
-              <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-8xl">
+              <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[6.5rem] xl:text-[7.25rem]">
                 {profile.name.split(' ').map((w, i) => (
                   <span key={i} className={i === 1 ? 'neon-text block' : 'block'}>
                     {w}
                   </span>
                 ))}
               </h1>
-              <p data-intro className="mt-6 font-display text-xl text-zinc-200 sm:text-2xl">{profile.headline}</p>
-              <p data-intro className="mt-4 inline-flex items-center gap-2 rounded-full border border-neon-cyan/30 bg-neon-cyan/5 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-neon-cyan shadow-neon sm:text-xs">
+              <p data-intro className="mt-6 font-display text-xl text-zinc-200 sm:text-2xl lg:text-3xl">{profile.headline}</p>
+              <p data-intro className="mt-4 inline-flex items-center gap-2 rounded-full border border-neon-cyan/30 bg-neon-cyan/5 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-neon-cyan shadow-neon sm:text-xs lg:text-[13px]">
                 <SparkIcon width={14} height={14} /> {profile.badge}
               </p>
-              <p data-intro className="mt-6 max-w-xl text-base text-zinc-400 sm:text-lg">{profile.tagline}</p>
+              <p data-intro className="mt-6 max-w-xl text-base text-zinc-400 sm:text-lg lg:text-xl">{profile.tagline}</p>
               <div data-intro className="mt-8 flex flex-wrap gap-3">
                 <Magnetic>
                   <a href="#projects" className="btn-neon" data-cursor-label="Work">
