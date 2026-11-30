@@ -5,7 +5,7 @@
   "description": "Mehar Hamza — Full-Stack Web Developer & AI Engineer (FDE). 3D scrollytelling portfolio with Admin Studio CMS and a Claude-powered AI twin.",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "npx prisma generate && npx prisma db push --accept-data-loss && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
