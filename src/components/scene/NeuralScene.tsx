@@ -154,11 +154,10 @@ function World({ count }: { count: number }) {
         const cardLeft = (cardFrac - 0.5) * vw; // world x at z = 0
         const R = 2.1; // apparent sphere radius incl. breathing + perspective
         const margin = 0.25; // clearance for pointer parallax and the card's glow
-        const textFrac = sceneState.heroTextRight;
-        const textRight = textFrac > 0 ? (textFrac - 0.5) * vw : -0.5 * vw;
-        // Free distance from the centre to the nearest obstacle on either side.
-        const room = Math.max(0, Math.min(-textRight, cardLeft) - margin);
-        heroScale = Math.min(0.72, Math.max(0.45, room / R));
+        // ~40% larger than before (0.45–0.72 → 0.63–1.0). The text sits on a dark
+        // backdrop, so only the card limits growth: the right edge stops before it.
+        const room = Math.max(0, cardLeft - margin);
+        heroScale = Math.min(1.0, Math.max(0.63, room / R));
         heroX = 0;
       }
       const k = 1 - s1;
