@@ -4,11 +4,10 @@ import { useLayoutEffect, useRef } from 'react';
 import { sceneState } from '@/components/scene/sceneState';
 import { ArrowRight, GitHubIcon, LinkedInIcon, MailIcon, SparkIcon } from '@/components/ui/icons';
 import { Magnetic } from '@/components/ui/Magnetic';
+import { OPEN_TWIN_EVENT } from '@/lib/events';
 import { gsap } from '@/lib/gsap';
 import type { ProfileVM } from '@/lib/types';
 import { HoloPortrait } from './HoloPortrait';
-
-export const OPEN_TWIN_EVENT = 'open-ai-twin';
 
 const CHAPTERS = ['The Identity', 'The Full-Stack Web Builder', 'The GenAI & Claude Specialist', 'The FDE Impact'];
 const WEB_LAYERS = [
