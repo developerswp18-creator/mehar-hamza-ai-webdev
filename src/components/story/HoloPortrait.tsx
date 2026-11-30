@@ -35,7 +35,7 @@ export function HoloPortrait({ src, name }: { src: string; name: string }) {
         onPointerMove={onMove}
         onPointerLeave={reset}
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className="group relative aspect-[4/5] w-[min(48vw,230px)] md:w-[min(32vw,420px)]"
+        className="group relative aspect-[4/5] w-[min(48vw,230px)] md:w-[min(32vw,420px,calc((100svh_-_15rem)*0.8))]"
         data-cursor
         data-cursor-label="Hello"
       >
