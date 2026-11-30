@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
+    remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
   },
   async rewrites() {
     // Files uploaded at runtime land in /public/uploads. `next start` only serves

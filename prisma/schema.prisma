@@ -1,13 +1,12 @@
-// SQLite keeps the project runnable with zero external services.
-// Lists (tech stack, architecture steps, metrics, skills) are stored as JSON strings
-// because SQLite has no scalar-list support in Prisma.
+// PostgreSQL (e.g. Neon, Supabase, Vercel Postgres) for persistent production data.
+// Lists (tech stack, architecture steps, metrics, skills) are stored as JSON strings.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
