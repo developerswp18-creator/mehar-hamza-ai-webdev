@@ -195,8 +195,6 @@ export default function NeuralScene() {
       dpr={[1, 1.75]}
       camera={{ position: [0, 0, 6], fov: 50, near: 0.1, far: 100 }}
       gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
-      fallback={null}
-      aria-hidden
     >
       <World count={count} />
     </Canvas>
