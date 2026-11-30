@@ -12,6 +12,11 @@ export async function POST(req: Request) {
   const denied = await requireAdmin(req);
   if (denied) return denied;
 
+  const declared = Number(req.headers.get('content-length') ?? 0);
+  if (declared > MAX_VIDEO_BYTES + 1024 * 1024) {
+    return NextResponse.json({ error: 'File too large' }, { status: 413 });
+  }
+
   let form: FormData;
   try {
     form = await req.formData();

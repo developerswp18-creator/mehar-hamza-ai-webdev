@@ -16,7 +16,7 @@ const ChatSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  if (!rateLimit(`chat:${clientKey(req)}`, 20, 60_000)) {
+  if (!rateLimit(`chat:${clientKey(req)}`, 20, 60_000) || !rateLimit('chat:global', 300, 60 * 60_000)) {
     return NextResponse.json({ error: 'You are sending messages too quickly. Try again in a minute.' }, { status: 429 });
   }
 

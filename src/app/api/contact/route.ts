@@ -13,7 +13,7 @@ const ContactSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  if (!rateLimit(`contact:${clientKey(req)}`, 5, 10 * 60_000)) {
+  if (!rateLimit(`contact:${clientKey(req)}`, 5, 10 * 60_000) || !rateLimit('contact:global', 100, 60 * 60_000)) {
     return NextResponse.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
   }
 

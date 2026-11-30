@@ -7,7 +7,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE, signSession } from '@/lib/session';
 const LoginSchema = z.object({ password: z.string().min(1).max(500) });
 
 export async function POST(req: Request) {
-  if (!rateLimit(`login:${clientKey(req)}`, 10, 15 * 60_000)) {
+  if (!rateLimit(`login:${clientKey(req)}`, 10, 15 * 60_000) || !rateLimit('login:global', 50, 15 * 60_000)) {
     return NextResponse.json({ error: 'Too many attempts. Try again in 15 minutes.' }, { status: 429 });
   }
 
@@ -24,7 +24,8 @@ export async function POST(req: Request) {
   const res = NextResponse.json({ ok: true });
   res.cookies.set(SESSION_COOKIE, await signSession(), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    // Secure cookies are dropped over plain HTTP, so follow the actual protocol.
+    secure: (req.headers.get('x-forwarded-proto') ?? new URL(req.url).protocol.replace(':', '')) === 'https',
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_MAX_AGE,

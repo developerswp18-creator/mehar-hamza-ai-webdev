@@ -19,7 +19,14 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
   return true;
 }
 
+/**
+ * Best-effort client identifier. The leftmost X-Forwarded-For entry is
+ * client-controlled, so we use the hop appended by the nearest proxy (rightmost)
+ * or the platform-set X-Real-IP. Pair with a global bucket as a backstop.
+ */
 export function clientKey(req: Request): string {
-  const fwd = req.headers.get('x-forwarded-for');
-  return fwd?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+  const hops = req.headers.get('x-forwarded-for')?.split(',').map((h) => h.trim()).filter(Boolean);
+  return hops?.[hops.length - 1] || 'local';
 }

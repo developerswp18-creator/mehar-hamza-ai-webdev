@@ -38,6 +38,7 @@ export function Projects({ projects }: { projects: ProjectVM[] }) {
         x: () => -distance(),
         ease: 'none',
         scrollTrigger: {
+          id: 'projects-pin',
           trigger: section.current,
           start: 'top top',
           end: () => `+=${distance()}`,
@@ -56,10 +57,10 @@ export function Projects({ projects }: { projects: ProjectVM[] }) {
     if (f === filter) return;
     setFilter(f);
     // Re-pinning changes page height; jump back to the section start.
-    if (section.current) {
-      const top = section.current.getBoundingClientRect().top + window.scrollY;
-      if (lenis) lenis.scrollTo(top, { immediate: true });
-      else window.scrollTo({ top });
+    const st = ScrollTrigger.getById('projects-pin');
+    if (st && window.scrollY > st.start) {
+      if (lenis) lenis.scrollTo(st.start, { immediate: true });
+      else window.scrollTo({ top: st.start });
     }
   };
 
@@ -103,7 +104,7 @@ export function Projects({ projects }: { projects: ProjectVM[] }) {
               className="glass-strong grid w-[86vw] shrink-0 snap-center overflow-hidden rounded-3xl md:w-[min(78vw,1000px)] md:grid-cols-[0.9fr_1.1fr]"
             >
               <div className="relative flex flex-col">
-                <div className="relative aspect-[16/10] w-full overflow-hidden md:aspect-auto md:flex-1">
+                <div className="relative aspect-[16/10] w-full overflow-hidden md:aspect-auto md:min-h-[160px] md:flex-1 [@media(min-width:768px)_and_(max-height:760px)]:hidden">
                   {p.imageUrl && (
                     <Image src={p.imageUrl} alt={`${p.title} preview`} fill sizes="(max-width: 768px) 86vw, 450px" unoptimized={shouldSkipOptimization(p.imageUrl)} className="object-cover transition-transform duration-700 hover:scale-105" />
                   )}

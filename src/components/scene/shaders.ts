@@ -69,7 +69,7 @@ varying float vHue;
 
 void main() {
   float d = length(gl_PointCoord - 0.5);
-  float alpha = smoothstep(0.5, 0.0, d);
+  float alpha = 1.0 - smoothstep(0.0, 0.5, d);
   alpha *= alpha;
   vec3 color = mix(uColorA, uColorB, vHue);
   gl_FragColor = vec4(color, alpha * vAlpha);
@@ -92,7 +92,7 @@ varying vec2 vUv;
 void main() {
   // Bright core across the cylinder, fading towards both ends, with travelling pulses.
   float edge = 1.0 - abs(vUv.x - 0.5) * 2.0;
-  float ends = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.75, vUv.y);
+  float ends = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.75, 1.0, vUv.y));
   float pulse = 0.6 + 0.4 * sin(vUv.y * 40.0 - uTime * 8.0);
   float a = pow(edge, 2.0) * ends * pulse * uOpacity;
   gl_FragColor = vec4(uColor, a);

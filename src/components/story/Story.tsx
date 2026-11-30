@@ -63,7 +63,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
       }
 
       // Dim the 3D layer once the story is over so later sections stay readable.
-      gsap.to('#scene-root', {
+      gsap.to(document.getElementById('scene-root'), {
         opacity: 0.35,
         ease: 'none',
         scrollTrigger: { trigger: outer.current, start: 'bottom 90%', end: 'bottom 20%', scrub: true },
