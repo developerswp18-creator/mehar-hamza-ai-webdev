@@ -2,14 +2,14 @@
 
 A cinematic 3D scrollytelling portfolio with a built-in Admin Studio CMS and a Claude-powered "AI Twin" that answers recruiter questions.
 
-**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS · GSAP ScrollTrigger · Lenis · React Three Fiber + drei · Framer Motion · Prisma + SQLite · Anthropic Claude API
+**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS · GSAP ScrollTrigger · Lenis · React Three Fiber + drei · Framer Motion · Prisma + PostgreSQL · Cloudinary · Anthropic Claude API
 
 ## Quick start
 
 ```bash
 npm install            # also runs `prisma generate`
-cp .env.example .env   # defaults work locally
-npm run setup          # creates prisma/dev.db and seeds placeholder content
+cp .env.example .env   # set DATABASE_URL to a Postgres database
+npm run setup          # pushes the schema and seeds placeholder content
 npm run dev            # http://localhost:3000
 ```
 
@@ -21,12 +21,13 @@ npm run dev            # http://localhost:3000
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | SQLite file, default `file:./dev.db` |
+| `DATABASE_URL` | yes | PostgreSQL connection string (Neon, Supabase, Vercel Postgres, local) |
 | `NEXT_PUBLIC_SITE_URL` | prod | Canonical URL for metadata, OpenGraph, sitemap, JSON-LD |
 | `ADMIN_PASSWORD` | prod | Admin Studio password |
 | `AUTH_SECRET` | prod | 32+ char secret for signing the admin session (`openssl rand -base64 48`) |
 | `ANTHROPIC_API_KEY` | no | Enables Claude; otherwise mock mode |
 | `ANTHROPIC_MODEL` | no | Defaults to `claude-sonnet-4-5` |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Vercel | Store `/admin` uploads on Cloudinary; if empty, uploads go to `public/uploads` |
 
 In production, `/admin` login is refused (HTTP 503) until both `ADMIN_PASSWORD` and `AUTH_SECRET` are set.
 
@@ -70,6 +71,11 @@ Uploads go to `public/uploads/` with random names. Allowed types are JPEG, PNG, 
 ## Notes
 
 - The rate limiter is in-memory, which is fine for a single instance. Use Redis or Upstash if you scale out.
-- SQLite needs a persistent disk. On serverless hosts such as Vercel, switch the Prisma datasource to Postgres and move uploads to object storage.
+- **Deploying to Vercel:**
+  1. Create a Postgres database and a Cloudinary account.
+  2. Add the env vars above in the Vercel project settings.
+  3. Run `DATABASE_URL=<prod url> npx prisma db push && DATABASE_URL=<prod url> npm run db:seed` once from your machine.
+  4. Deploy. `postinstall` and `build` run `prisma generate`.
+- With Cloudinary set, the admin UI gets a signed request from `/api/admin/upload/sign` and uploads files straight from the browser to Cloudinary. That avoids Vercel's 4.5 MB function body limit, so videos work. `/api/admin/upload` also uploads to Cloudinary server-side for small files. Without Cloudinary on Vercel it returns 501, because the filesystem is read-only.
 - Logging out clears the cookie. Sessions are stateless JWTs valid for 7 days; rotate `AUTH_SECRET` to revoke all of them.
 - The sample gallery videos are public sample clips hosted on Google Cloud Storage. Replace them from `/admin`.

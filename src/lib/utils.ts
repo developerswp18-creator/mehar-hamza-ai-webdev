@@ -8,6 +8,7 @@ export function cn(...classes: Array<string | false | null | undefined>): string
  * those are rendered as-is.
  */
 export function shouldSkipOptimization(src: string): boolean {
+  if (src.startsWith('https://res.cloudinary.com/')) return src.endsWith('.svg');
   return src.endsWith('.svg') || /^https?:\/\//.test(src) || src.startsWith('/uploads/');
 }
 
