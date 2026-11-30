@@ -56,7 +56,7 @@ function Tile({ item, index, onOpen }: { item: GalleryVM; index: number; onOpen:
             muted
             loop
             playsInline
-            preload="none"
+            preload={item.posterUrl ? 'none' : 'metadata'}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         ) : (
