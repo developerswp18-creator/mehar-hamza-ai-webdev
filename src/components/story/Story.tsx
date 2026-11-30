@@ -148,7 +148,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
         {/* Chapter 1 — Identity. pt clears the fixed header, pb clears the progress HUD. */}
         <article ref={heroArea} data-chapter="0" className="absolute inset-0 flex w-full max-w-none pb-24 pt-24 [align-items:safe_center] md:pb-28 lg:pt-28">
           <div ref={heroContent} className="flex w-full max-w-none origin-center flex-col items-center justify-between gap-6 px-8 md:flex-row md:gap-10 lg:px-14">
-            <div ref={heroText} className="relative isolate order-2 w-full pb-16 md:order-1 md:w-auto md:min-w-0">
+            <div ref={heroText} className="relative isolate order-2 w-full pb-20 md:order-1 md:w-auto md:min-w-0">
               <div
                 aria-hidden
                 className="pointer-events-none absolute -inset-x-16 -inset-y-14 -z-10 rounded-[50%] bg-[radial-gradient(ellipse_at_45%_58%,rgba(5,5,5,0.82)_0%,rgba(5,5,5,0.6)_40%,rgba(5,5,5,0)_72%)] blur-2xl"
@@ -283,7 +283,7 @@ export function Story({ profile }: { profile: ProfileVM }) {
         </article>
 
         {/* Chapter progress HUD */}
-        <div className="pointer-events-none absolute inset-x-6 bottom-6 md:inset-x-10">
+        <div className="pointer-events-none absolute bottom-3 left-8 right-8">
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">
             <span ref={label}>01 — {CHAPTERS[0]}</span>
             <span className="hidden sm:inline">Scroll to explore</span>
