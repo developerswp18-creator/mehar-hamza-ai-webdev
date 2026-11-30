@@ -1,0 +1,38 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
+import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, MIME_TO_EXT, UPLOAD_DIR } from '@/lib/uploads';
+
+export const runtime = 'nodejs';
+
+/** multipart/form-data with a single `file` field → { url: "/uploads/<name>" } */
+export async function POST(req: Request) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return NextResponse.json({ error: 'Expected multipart/form-data' }, { status: 400 });
+  }
+  const file = form.get('file');
+  if (!(file instanceof File)) return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+
+  // Extension comes from the validated MIME type, never from the client filename.
+  const ext = MIME_TO_EXT[file.type];
+  if (!ext) return NextResponse.json({ error: `Unsupported file type: ${file.type || 'unknown'}` }, { status: 415 });
+
+  const limit = file.type.startsWith('video/') ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  if (file.size > limit) {
+    return NextResponse.json({ error: `File too large (max ${Math.round(limit / 1024 / 1024)} MB)` }, { status: 413 });
+  }
+
+  const name = `${Date.now().toString(36)}-${randomBytes(8).toString('hex')}.${ext}`;
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  await writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await file.arrayBuffer()));
+
+  return NextResponse.json({ url: `/uploads/${name}`, type: file.type, size: file.size }, { status: 201 });
+}

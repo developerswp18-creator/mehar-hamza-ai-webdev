@@ -31,8 +31,14 @@ export async function requireAdmin(req: Request): Promise<NextResponse | null> {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     const origin = req.headers.get('origin');
     const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host');
-    if (origin && host && new URL(origin).host !== host) {
-      return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 });
+    if (origin && host) {
+      let originHost = '';
+      try {
+        originHost = new URL(origin).host;
+      } catch {
+        /* "null" or malformed origin → treated as cross-origin */
+      }
+      if (originHost !== host) return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 });
     }
   }
   if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
