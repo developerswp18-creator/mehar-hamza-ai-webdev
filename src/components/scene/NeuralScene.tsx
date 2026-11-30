@@ -18,6 +18,8 @@ const smooth = (v: number) => {
 
 function World({ count }: { count: number }) {
   const world = useRef<THREE.Group>(null);
+  const hero = useRef<THREE.Group>(null);
+  const heroInit = useRef(false);
   const core = useRef<THREE.Group>(null);
   const beamOuter = useRef<THREE.Mesh>(null);
   const { gl } = useThree();
@@ -140,6 +142,37 @@ function World({ count }: { count: number }) {
       world.current.rotation.x = THREE.MathUtils.damp(world.current.rotation.x, targetX, 3, delta);
     }
 
+    // Chapter 1: nudge the sphere left (and shrink slightly if needed) so its
+    // silhouette ends before the profile card; blend back to centre as the
+    // sphere morphs into the grid (same s1 curve, so it rides the scroll scrub).
+    if (hero.current) {
+      let heroX = 0;
+      let heroScale = 1;
+      const cardFrac = sceneState.heroCardLeft;
+      if (cardFrac > 0) {
+        const vw = state.viewport.width;
+        const cardLeft = (cardFrac - 0.5) * vw; // world x at z = 0
+        const R = 2.1; // apparent sphere radius incl. breathing + perspective
+        const margin = 0.45; // clearance for pointer parallax and the card's glow
+        heroScale = 0.86;
+        heroX = Math.max(-0.12 * vw, Math.min(0, cardLeft - margin - R * heroScale));
+        const room = cardLeft - margin - heroX;
+        if (room < R * heroScale) heroScale = Math.max(0.55, room / R);
+      }
+      const k = 1 - s1;
+      const tx = heroX * k;
+      const ts = 1 + (heroScale - 1) * k;
+      const g = hero.current;
+      if (!heroInit.current) {
+        g.position.x = tx;
+        g.scale.setScalar(ts);
+        heroInit.current = true;
+      } else {
+        g.position.x = THREE.MathUtils.damp(g.position.x, tx, 5, delta);
+        g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, ts, 5, delta));
+      }
+    }
+
     // Camera dolly per chapter + pointer parallax.
     const dolly = [6, 7.6, 6.6, 6][Math.min(3, Math.round(p))];
     const cam = state.camera;
@@ -150,26 +183,28 @@ function World({ count }: { count: number }) {
   });
 
   return (
-    <group ref={world}>
-      <points geometry={particleGeo} material={particleMat} frustumCulled={false} />
-      <lineSegments geometry={latticeGeo} material={latticeMat} />
+    <group ref={hero}>
+      <group ref={world}>
+        <points geometry={particleGeo} material={particleMat} frustumCulled={false} />
+        <lineSegments geometry={latticeGeo} material={latticeMat} />
 
-      <group ref={core}>
-        <mesh material={coreWireMat}>
-          <icosahedronGeometry args={[1.25, 2]} />
-        </mesh>
-        <mesh material={coreGlowMat}>
-          <sphereGeometry args={[0.85, 32, 32]} />
-        </mesh>
-      </group>
+        <group ref={core}>
+          <mesh material={coreWireMat}>
+            <icosahedronGeometry args={[1.25, 2]} />
+          </mesh>
+          <mesh material={coreGlowMat}>
+            <sphereGeometry args={[0.85, 32, 32]} />
+          </mesh>
+        </group>
 
-      <group position={[BEAM.x, 0, 0]} rotation={[0, 0, BEAM.angle]}>
-        <mesh material={beamMats.inner}>
-          <cylinderGeometry args={[0.035, 0.035, BEAM.length, 16, 1, true]} />
-        </mesh>
-        <mesh ref={beamOuter} material={beamMats.outer}>
-          <cylinderGeometry args={[0.22, 0.22, BEAM.length, 24, 1, true]} />
-        </mesh>
+        <group position={[BEAM.x, 0, 0]} rotation={[0, 0, BEAM.angle]}>
+          <mesh material={beamMats.inner}>
+            <cylinderGeometry args={[0.035, 0.035, BEAM.length, 16, 1, true]} />
+          </mesh>
+          <mesh ref={beamOuter} material={beamMats.outer}>
+            <cylinderGeometry args={[0.22, 0.22, BEAM.length, 24, 1, true]} />
+          </mesh>
+        </group>
       </group>
     </group>
   );
