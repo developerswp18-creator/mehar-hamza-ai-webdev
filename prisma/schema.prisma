@@ -1,0 +1,97 @@
+// SQLite keeps the project runnable with zero external services.
+// Lists (tech stack, architecture steps, metrics, skills) are stored as JSON strings
+// because SQLite has no scalar-list support in Prisma.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id          Int      @id @default(1)
+  name        String
+  headline    String
+  badge       String
+  tagline     String
+  bio         String
+  webStory    String
+  aiStory     String
+  philosophy  String
+  portraitUrl String
+  location    String   @default("")
+  email       String   @default("")
+  githubUrl   String   @default("")
+  linkedinUrl String   @default("")
+  resumeUrl   String   @default("")
+  metrics     String   @default("[]") // JSON: [{ "value": "40+", "label": "..." }]
+  webSkills   String   @default("[]") // JSON: string[]
+  aiSkills    String   @default("[]") // JSON: string[]
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  title        String
+  category     String // "ai" | "fullstack" | "fde"
+  summary      String
+  problem      String
+  solution     String
+  architecture String   @default("[]") // JSON: string[] (ordered flow)
+  techStack    String   @default("[]") // JSON: string[]
+  imageUrl     String   @default("")
+  liveUrl      String   @default("")
+  githubUrl    String   @default("")
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Certificate {
+  id           String   @id @default(cuid())
+  title        String
+  issuer       String
+  category     String // "genai" | "claude" | "fullstack"
+  issuedAt     String   @default("") // free-form, e.g. "Mar 2026"
+  credentialId String   @default("")
+  description  String   @default("")
+  imageUrl     String   @default("")
+  verifyUrl    String   @default("")
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([order])
+}
+
+model GalleryItem {
+  id        String   @id @default(cuid())
+  type      String // "photo" | "video"
+  src       String
+  posterUrl String   @default("")
+  title     String
+  caption   String   @default("")
+  size      String   @default("sm") // "sm" | "wide" | "tall" | "lg" (bento span)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  company   String   @default("")
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

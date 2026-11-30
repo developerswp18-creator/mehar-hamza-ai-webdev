@@ -1,0 +1,230 @@
+'use client';
+
+import { useLayoutEffect, useRef } from 'react';
+import { sceneState } from '@/components/scene/sceneState';
+import { ArrowRight, GitHubIcon, LinkedInIcon, MailIcon, SparkIcon } from '@/components/ui/icons';
+import { Magnetic } from '@/components/ui/Magnetic';
+import { OPEN_TWIN_EVENT } from '@/lib/events';
+import { gsap } from '@/lib/gsap';
+import type { ProfileVM } from '@/lib/types';
+import { HoloPortrait } from './HoloPortrait';
+
+const CHAPTERS = ['The Identity', 'The Full-Stack Web Builder', 'The GenAI & Claude Specialist', 'The FDE Impact'];
+const WEB_LAYERS = [
+  { name: 'Interface', desc: 'Next.js, React, motion & accessibility' },
+  { name: 'API', desc: 'Typed REST / tRPC, auth, validation' },
+  { name: 'Data', desc: 'PostgreSQL, Prisma, caching, queues' },
+  { name: 'Infra', desc: 'Docker, AWS, Vercel, CI/CD, observability' },
+];
+const AI_PIPELINE = ['Ingest', 'Embed', 'Retrieve', 'Claude', 'Tools', 'Evaluate'];
+
+export function Story({ profile }: { profile: ProfileVM }) {
+  const outer = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      const chapters = gsap.utils.toArray<HTMLElement>('[data-chapter]');
+      gsap.set(chapters.slice(1), { autoAlpha: 0, y: 80 });
+
+      // Timeline units: chapter k occupies [k, k+1] → 25% of the pinned scroll each.
+      const tl = gsap.timeline({
+        defaults: { ease: 'power2.inOut' },
+        scrollTrigger: {
+          trigger: stage.current,
+          start: 'top top',
+          end: () => `+=${window.innerHeight * 4}`,
+          pin: true,
+          scrub: 1.2,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
+            const idx = Math.min(3, Math.floor(self.progress * 4));
+            if (label.current) label.current.textContent = `0${idx + 1} — ${CHAPTERS[idx]}`;
+          },
+        },
+      });
+
+      tl.set({}, {}, 4); // keep total duration at 4 units
+
+      // 3D morph: sphere → grid → streams → beam, centred on chapter boundaries.
+      for (let k = 0; k < 3; k++) {
+        tl.to(sceneState, { progress: k + 1, duration: 0.8, ease: 'none' }, k + 0.6);
+      }
+
+      // Chapter text crossfades.
+      for (let k = 1; k < 4; k++) {
+        tl.to(chapters[k - 1], { autoAlpha: 0, y: -80, filter: 'blur(8px)', duration: 0.3 }, k - 0.2);
+        tl.fromTo(chapters[k], { autoAlpha: 0, y: 80, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.3 }, k + 0.05);
+        tl.from(chapters[k].querySelectorAll('[data-stagger]'), { autoAlpha: 0, y: 30, stagger: 0.03, duration: 0.25 }, k + 0.15);
+      }
+
+      // Dim the 3D layer once the story is over so later sections stay readable.
+      gsap.to(document.getElementById('scene-root'), {
+        opacity: 0.35,
+        ease: 'none',
+        scrollTrigger: { trigger: outer.current, start: 'bottom 90%', end: 'bottom 20%', scrub: true },
+      });
+
+      // Intro animation for chapter 1.
+      gsap.from('[data-chapter="0"] [data-intro]', { autoAlpha: 0, y: 40, duration: 1.1, stagger: 0.08, ease: 'power3.out', delay: 0.2 });
+    }, outer);
+
+    return () => {
+      ctx.revert();
+      sceneState.progress = 0;
+    };
+  }, []);
+
+  const openTwin = () => window.dispatchEvent(new Event(OPEN_TWIN_EVENT));
+
+  return (
+    <section ref={outer} id="story" aria-label="Mehar Hamza's story" className="relative z-10">
+      <div ref={stage} className="relative h-[100svh] w-full overflow-hidden">
+        {/* Chapter 1 — Identity */}
+        <article data-chapter="0" className="absolute inset-0 flex items-center">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 pt-20 md:grid-cols-[1.15fr_0.85fr] md:px-10">
+            <div className="order-2 md:order-1">
+              <p data-intro className="kicker mb-5">Chapter 01 — The Identity</p>
+              <h1 data-intro className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-8xl">
+                {profile.name.split(' ').map((w, i) => (
+                  <span key={i} className={i === 1 ? 'neon-text block' : 'block'}>
+                    {w}
+                  </span>
+                ))}
+              </h1>
+              <p data-intro className="mt-6 font-display text-xl text-zinc-200 sm:text-2xl">{profile.headline}</p>
+              <p data-intro className="mt-4 inline-flex items-center gap-2 rounded-full border border-neon-cyan/30 bg-neon-cyan/5 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-neon-cyan shadow-neon sm:text-xs">
+                <SparkIcon width={14} height={14} /> {profile.badge}
+              </p>
+              <p data-intro className="mt-6 max-w-xl text-base text-zinc-400 sm:text-lg">{profile.tagline}</p>
+              <div data-intro className="mt-8 flex flex-wrap gap-3">
+                <Magnetic>
+                  <a href="#projects" className="btn-neon" data-cursor-label="Work">
+                    Explore my work <ArrowRight />
+                  </a>
+                </Magnetic>
+                <Magnetic>
+                  <button type="button" onClick={openTwin} className="btn-ghost">
+                    <SparkIcon width={16} height={16} /> Ask my AI Twin
+                  </button>
+                </Magnetic>
+              </div>
+            </div>
+            <div data-intro className="order-1 flex justify-center md:order-2">
+              <HoloPortrait src={profile.portraitUrl} name={profile.name} />
+            </div>
+          </div>
+        </article>
+
+        {/* Chapter 2 — Full-Stack */}
+        <article data-chapter="1" className="absolute inset-0 flex items-center">
+          <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
+            <p data-stagger className="kicker mb-5">Chapter 02 — The Full-Stack Web Builder</p>
+            <h2 data-stagger className="section-title max-w-4xl">
+              Production-grade web systems, <span className="neon-text">engineered end-to-end.</span>
+            </h2>
+            <p data-stagger className="mt-6 max-w-2xl text-zinc-400 md:text-lg">{profile.webStory}</p>
+            <div className="mt-8 grid max-w-4xl grid-cols-2 gap-3 md:mt-10 md:grid-cols-4">
+              {WEB_LAYERS.map((l, i) => (
+                <div data-stagger key={l.name} className="glass rounded-2xl p-4">
+                  <span className="font-mono text-[10px] text-neon-cyan">L{i + 1}</span>
+                  <h3 className="mt-1 font-display text-lg text-white">{l.name}</h3>
+                  <p className="mt-1 text-xs text-zinc-400">{l.desc}</p>
+                </div>
+              ))}
+            </div>
+            <ul className="mt-6 hidden max-w-4xl flex-wrap gap-2 sm:flex">
+              {profile.webSkills.map((s) => (
+                <li data-stagger key={s} className="chip">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+
+        {/* Chapter 3 — GenAI & Claude */}
+        <article data-chapter="2" className="absolute inset-0 flex items-center">
+          <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
+            <p data-stagger className="kicker mb-5">Chapter 03 — The Generative AI & Claude Specialist</p>
+            <h2 data-stagger className="section-title max-w-4xl">
+              LLM systems that <span className="neon-text">do real work.</span>
+            </h2>
+            <p data-stagger className="mt-6 max-w-2xl text-zinc-400 md:text-lg">{profile.aiStory}</p>
+            <ol className="mt-10 flex max-w-5xl flex-wrap items-center gap-2" aria-label="AI pipeline">
+              {AI_PIPELINE.map((step, i) => (
+                <li data-stagger key={step} className="flex items-center gap-2">
+                  <span className={`glass rounded-xl px-4 py-3 font-mono text-xs uppercase tracking-wider ${step === 'Claude' ? 'border-neon-violet/60 text-white shadow-neon' : 'text-zinc-200'}`}>
+                    {step}
+                  </span>
+                  {i < AI_PIPELINE.length - 1 && <span className="h-px w-6 bg-gradient-to-r from-neon-cyan to-neon-violet md:w-10" />}
+                </li>
+              ))}
+            </ol>
+            <ul className="mt-6 hidden max-w-4xl flex-wrap gap-2 sm:flex">
+              {profile.aiSkills.map((s) => (
+                <li data-stagger key={s} className="chip border-neon-violet/30">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+
+        {/* Chapter 4 — FDE Impact */}
+        <article data-chapter="3" className="absolute inset-0 flex items-center">
+          <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
+            <p data-stagger className="kicker mb-5">Chapter 04 — The FDE Impact</p>
+            <blockquote data-stagger className="max-w-3xl font-display text-2xl leading-snug text-white md:text-4xl">
+              “{profile.philosophy}”
+            </blockquote>
+            <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
+              {profile.metrics.map((m) => (
+                <div data-stagger key={m.label} className="glass flex flex-col rounded-2xl p-4">
+                  <dt className="order-2 mt-1 text-xs text-zinc-400">{m.label}</dt>
+                  <dd className="neon-text font-display text-3xl font-bold md:text-4xl">{m.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div data-stagger className="mt-10 flex flex-wrap gap-3">
+              {profile.githubUrl && (
+                <Magnetic strength={0.5}>
+                  <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer me" className="btn-neon" data-cursor-label="GitHub">
+                    <GitHubIcon /> GitHub
+                  </a>
+                </Magnetic>
+              )}
+              {profile.linkedinUrl && (
+                <Magnetic strength={0.5}>
+                  <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer me" className="btn-neon" data-cursor-label="LinkedIn">
+                    <LinkedInIcon /> LinkedIn
+                  </a>
+                </Magnetic>
+              )}
+              <Magnetic strength={0.5}>
+                <a href="#contact" className="btn-ghost">
+                  <MailIcon /> Let&apos;s talk
+                </a>
+              </Magnetic>
+            </div>
+          </div>
+        </article>
+
+        {/* Chapter progress HUD */}
+        <div className="pointer-events-none absolute inset-x-6 bottom-6 md:inset-x-10">
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">
+            <span ref={label}>01 — {CHAPTERS[0]}</span>
+            <span className="hidden sm:inline">Scroll to explore</span>
+          </div>
+          <div className="mt-2 h-px w-full bg-white/10">
+            <div ref={bar} className="h-px origin-left scale-x-0 bg-neon-gradient" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
