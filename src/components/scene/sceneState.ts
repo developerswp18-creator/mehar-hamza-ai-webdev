@@ -15,4 +15,6 @@ export const sceneState = {
    * Written by Story, read by NeuralScene to keep the sphere clear of the card.
    */
   heroCardLeft: -1,
+  /** Right edge of the Chapter 1 text (widest line), same units as heroCardLeft. */
+  heroTextRight: -1,
 };

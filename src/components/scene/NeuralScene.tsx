@@ -142,9 +142,9 @@ function World({ count }: { count: number }) {
       world.current.rotation.x = THREE.MathUtils.damp(world.current.rotation.x, targetX, 3, delta);
     }
 
-    // Chapter 1: nudge the sphere left (and shrink slightly if needed) so its
-    // silhouette ends before the profile card; blend back to centre as the
-    // sphere morphs into the grid (same s1 curve, so it rides the scroll scrub).
+    // Chapter 1: centre the sphere in the open gap between the text and the
+    // profile card, scaled to fit it; blend back to centre as the sphere morphs
+    // into the grid (same s1 curve, so it rides the scroll scrub).
     if (hero.current) {
       let heroX = 0;
       let heroScale = 1;
@@ -153,11 +153,16 @@ function World({ count }: { count: number }) {
         const vw = state.viewport.width;
         const cardLeft = (cardFrac - 0.5) * vw; // world x at z = 0
         const R = 2.1; // apparent sphere radius incl. breathing + perspective
-        const margin = 0.45; // clearance for pointer parallax and the card's glow
-        heroScale = 0.86;
-        heroX = Math.max(-0.12 * vw, Math.min(0, cardLeft - margin - R * heroScale));
-        const room = cardLeft - margin - heroX;
-        if (room < R * heroScale) heroScale = Math.max(0.55, room / R);
+        const margin = 0.25; // clearance for pointer parallax and the card's glow
+        const textFrac = sceneState.heroTextRight;
+        const gapL = (textFrac > 0 ? (textFrac - 0.5) * vw : -0.5 * vw) + margin;
+        const gapR = cardLeft - margin;
+        const half = Math.max(0, (gapR - gapL) / 2);
+        heroScale = Math.min(0.9, Math.max(0.5, half / R));
+        // Dead-centre when it fits; if the gap is narrower than the smallest
+        // sphere, keep the right edge clear of the card and let it overlap the
+        // (see-through) text side instead.
+        heroX = R * heroScale <= half ? (gapL + gapR) / 2 : gapR - R * heroScale;
       }
       const k = 1 - s1;
       const tx = heroX * k;
